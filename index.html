@@ -665,7 +665,8 @@ function frame(){
     }
     p.aPh+=dt*(p.fly?.09:.2)*p.dir*p.wk;
   });
-  parts.forEach(p=>{const a=p.aPh;p.ax=p.base.x*(p.fly&&innerWidth/innerHeight<.8?.4:1)+Math.cos(a)*1.7;p.az=p.base.z+Math.sin(a)*1.7});
+  parts.forEach(p=>{const a=p.aPh;p.ax=p.base.x+Math.cos(a)*1.7;p.az=p.base.z+Math.sin(a)*1.7;
+    if(p.fly&&!soloMode){const side=parts.filter(q=>q.fly).indexOf(p)?1:-1,por=innerWidth/innerHeight<.8,sep=por?3.2:7,fy=Math.cos(a)*.8;p.ax=Math.cos(yaw)*side*sep+Math.cos(a)*1.0+fy*0;p.az=-5-Math.sin(yaw)*side*sep+Math.sin(a)*1.0}});
   for(let it=0;it<5;it++)for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){
     const A=parts[i],B=parts[j];if(A.k>.6||B.k>.6)continue;
     const mn=A.fly!==B.fly?2.4:(A.fly?3.6:3.9);
@@ -684,7 +685,7 @@ function frame(){
     
     p.walkPh=(p.walkPh||0)+dt*RR*.12*10*.75*(1-p.m)*p.wk*1.0;
     if(p.fly){camera.updateMatrixWorld();const mx=innerWidth/innerHeight<.8?15:6,v3=new THREE.Vector3();let lo=0,hi=mx;for(let i=0;i<9;i++){const m=(lo+hi)/2;v3.set(p.ax,p.base.y+m+3.6,p.az).project(camera);if(v3.y<=.74)lo=m;else hi=m}p.lift=p.lift===undefined?lo:p.lift+(lo-p.lift)*Math.min(1,dt*3)}
-    p.ay=p.base.y+(p.fly?0:({Raptor:.4,Carno:.45,Trike:.72,Spinoback:.6,Stegor:.58}[p.name]||0))+(p.fly?(p.lift||0):0)+(p.fly?Math.sin(time*1.3+p.phase)*.25:Math.abs(Math.sin(p.walkPh+.6))*.2*Math.min(1,p.wk*1.5)+Math.sin(time*1.7+p.phase)*.035);
+    p.ay=p.base.y+(p.fly?0:({Raptor:.4,Carno:.45,Trike:.72,Spinoback:.6,Stegor:.58}[p.name]||0))+(p.fly?(p.lift||0)-(innerWidth/innerHeight<.8&&parts.filter(q=>q.fly).indexOf(p)?3.2:0):0)+(p.fly?Math.sin(time*1.3+p.phase)*.25:Math.abs(Math.sin(p.walkPh+.6))*.2*Math.min(1,p.wk*1.5)+Math.sin(time*1.7+p.phase)*.035);
     let head=Math.atan2(-Math.sin(a)*p.dir,Math.cos(a)*p.dir);p.head=head;
     {
       p.g.position.set(p.ax*(1-p.k),p.ay*(1-p.k)+(p.role==='Head'?7.5*Math.sin(Math.PI*p.k):2.0*Math.sin(Math.PI*p.k))-.05*fight*p.k-(p.role==='Head'?2.1*(1-sm((p.t-.7)/.3))*p.k:0),p.az*(1-p.k));
