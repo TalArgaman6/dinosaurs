@@ -112,7 +112,7 @@ function holo(type,color,wb){
 
 // ---------- articulated rigs: each ANIMAL folds, hinges and unfolds into a limb ----------
 // node = joint (position+rotation, animal pose jA -> mech pose jM) carrying a shape (offset+scale sA -> sM) and child joints k
-const cy=0x19d3ff, rd=0xff4d5e, gd=0xc48a1a, gr=0x26303f, vi=0xb77dff, or=0xc2601e, wh=0xe8fbff;
+const cy=0x19d3ff, rd=0xff4d5e, gd=0xa87a12, gr=0x26303f, vi=0xb77dff, or=0xa87a12, wh=0xe8fbff;
 const HID=[0,0,0,.001,.001,.001];
 const pad=a=>[...a,0,0,0,0,0,0].slice(0,6);
 const N=(t,c,jA,jM,sA,sM,o={})=>Object.assign({t,c,jA:pad(jA),jM:pad(jM),sA,sM},o);
