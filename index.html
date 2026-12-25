@@ -92,7 +92,7 @@ const drgPts=[[0,0],[.02,.5],[.12,1.0],[.3,1.45],[.6,1.35],[.9,1.2],[1.15,1.35],
 const featPts=[[0,0],[.02,.3],[.15,.7],[.35,.95],[.6,1.05],[.9,1.0],[1,.9],[.88,.74],[.97,.64],[.8,.52],[.88,.4],[.68,.32],[.72,.18],[.5,.12],[.46,0]];
 const allMats=[],matCache={};
 const MAT=0x1b2029,SILV=0xc3ccd8,WHM=0xdfe9f5;
-function glass(color,deco){const key=deco?'d'+(deco===true?'':deco)+color:color;if(matCache[key])return matCache[key];if(deco==='m'){const mm=new THREE.MeshPhongMaterial(color===WHM?{color,shininess:60,specular:0x99a6b8,flatShading:true,emissive:0x39414d}:color===SILV?{color,shininess:90,specular:0xaab4c4,flatShading:true,emissive:0x1a1f28}:{color,shininess:6,specular:0x15181f,flatShading:true});return matCache[key]=mm}const m=new THREE.MeshPhongMaterial({color:color===0xff9a14?new THREE.Color(color).multiplyScalar(.3):color,transparent:true,opacity:deco==='w'?.9:deco==='s'?.86:deco==='b'?.5:deco?.88:1,shininess:deco==='w'?30:50,specular:deco==='w'?0x222222:0x2a2f38,emissive:color,emissiveIntensity:color===0xff9a14?1.25:deco==='w'?.45:.3,side:THREE.DoubleSide,depthWrite:false});allMats.push(m);return matCache[key]=m}
+function glass(color,deco){const key=deco?'d'+(deco===true?'':deco)+color:color;if(matCache[key])return matCache[key];if(deco==='m'){const mm=new THREE.MeshPhongMaterial(color===WHM?{color,shininess:60,specular:0x99a6b8,flatShading:true,emissive:0x39414d}:color===SILV?{color,shininess:90,specular:0xaab4c4,flatShading:true,emissive:0x1a1f28}:{color,shininess:6,specular:0x15181f,flatShading:true});return matCache[key]=mm}const m=new THREE.MeshPhongMaterial({color:color===0xff9a14?new THREE.Color(color).multiplyScalar(.3):color,transparent:true,opacity:deco==='w'?1:deco==='s'?1:deco==='b'?.5:deco?.88:1,shininess:(deco==='w'||deco==='s')?2:50,specular:(deco==='w'||deco==='s')?0x000000:0x2a2f38,emissive:color,emissiveIntensity:color===0xff9a14?1.25:(deco==='w'||deco==='s')?0:.3,side:THREE.DoubleSide,depthWrite:false});allMats.push(m);return matCache[key]=m}
 const G={visor:visorG(),shieldL:shieldH(-1),shieldR:shieldH(1),box:bevBox(),tap:tap(),cyl:new THREE.CylinderGeometry(.5,.5,1,8),hex:new THREE.CylinderGeometry(.5,.5,1,6),cone:new THREE.ConeGeometry(.5,1,6),sph:new THREE.SphereGeometry(.5,6,4),blade:blade(),wing:wingG(),shield:shieldG(),wingBat:polyWing(batPts),wingFeather:polyWing(featPts),wingPte:puzzleWing(ptePts,.96,'in',.55,.5),wingPteO:puzzleWing(ptePts,.96,'out',.55,.5),wingDrg:puzzleWing(drgPts,.96,'in',.55,1.3),wingDrgO:puzzleWing(drgPts,.96,'out',.55,1.3),body:bodyG(),snout:new THREE.CylinderGeometry(.3,.5,1,8)};
 const E={};for(const k in G)E[k]=new THREE.EdgesGeometry(G[k],(k==='sph'||k==='shield'||k==='visor'||k==='shieldL'||k==='shieldR'||k==='body'||k==='box')?14:28);
 const lineCache={};
@@ -105,8 +105,10 @@ function wingMat(color){
 function holo(type,color,wb){
   const g=new THREE.Group();
   g.add(new THREE.Mesh(G[type],type.indexOf('wing')==0?glass(color,'w'):glass(color,wb?'b':(color===MAT||color===SILV||color===WHM)?'m':((type=='shield'||type=='shieldL'||type=='shieldR')&&color===gr?'s':type=='cone'))));
+  const lk=type.indexOf('wing')==0?color+'w':(type=='shieldL'||type=='shieldR')&&color===gr?color+'s':color;
+  if((lk!==color)&&!lineCache[lk])lineCache[lk]=new THREE.LineBasicMaterial({color,transparent:true,opacity:lk===color+'w'?.15:.3,blending:THREE.AdditiveBlending});
   lineCache[color]=lineCache[color]||((color===SILV||color===WHM)?new THREE.LineBasicMaterial({color:0x6f7d92,transparent:true,opacity:.9}):color===MAT?new THREE.LineBasicMaterial({color:0x4a5870,transparent:true,opacity:.8}):new THREE.LineBasicMaterial({color,transparent:true,opacity:.6,blending:THREE.AdditiveBlending}));
-  g.add(new THREE.LineSegments(E[type],lineCache[color]));
+  g.add(new THREE.LineSegments(E[type],lineCache[lk]));
   return g;
 }
 
@@ -417,7 +419,7 @@ const rightArm=(function(){
 
 (function wyvern(){const or=0xa87a13;
   const hideA=n=>{n.sA=HID;(n.k||[]).forEach(hideA)};
-  const wing=sx=>N('cone',or,[sx*.3,.25,-.55],[sx*1.9,.5,.05,-.3,0,sx*.22],HID,HID,{flap:sx,P:[-.1,0,sx*.3],k:[N('wingDrg',or,[0,0,0,1.1,0,sx*.12],[0,0,0],[0,0,0,sx*3.4,1.9,1],[0,0,0,sx*5.4,3.5,1],{wo:sx,k:[N('wingDrgO',or,[sx*.55*3.4,1.3*1.9,0],[sx*.55*5.4,1.3*3.5,0],[0,0,0,sx*3.4,1.9,1],[0,0,0,sx*5.4,3.5,1],{flap2:sx})]})]});
+  const wing=sx=>N('cone',or,[sx*.3,.25,-.55],[sx*1.6,.5,.5,-1.0,0,sx*.1],HID,HID,{flap:sx,P:[-.1,0,sx*.3],k:[N('wingDrg',or,[0,0,0,1.1,0,sx*.12],[0,0,0],[0,0,0,sx*3.4,1.9,1],[0,0,0,sx*5.4,3.5,1],{wo:sx,k:[N('wingDrgO',or,[sx*.55*3.4,1.3*1.9,0],[sx*.55*5.4,1.3*3.5,0],[0,0,0,sx*3.4,1.9,1],[0,0,0,sx*5.4,3.5,1],{flap2:sx})]})]});
   const crest=N('sph',or,[0,.1,.8],[0,.95,-.05],HID,[0,0,0,1.9,.7,1.0]);
   const prow=[-1,1].map(x=>N('sph',or,[x*.2,.1,.5],[x*.5,.25,.42],HID,[0,0,0,1.0,.85,.55]));
   const keel=[0,1,2].flatMap(i=>[-1,1].map(x=>N('box',i%2?gd:or,[x*.1,-.2,.4],[x*.27,-.25-i*.38,.4],HID,[0,0,0,.5,.3,.22])));
